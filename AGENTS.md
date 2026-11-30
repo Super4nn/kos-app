@@ -1,19 +1,9 @@
-# Kos App — Agent Config
+<!-- BEGIN:nextjs-agent-rules -->
 
-Aplikasi manajemen kos berbasis web. Pemilik mengelola kamar dan penyewa; pelanggan bisa memesan kamar yang tersedia.
+## This is NOT the Next.js you know
 
-**Stack**: Next.js (App Router) · Prisma · Supabase (PostgreSQL + Auth + Storage) · shadcn/ui + Tailwind CSS · Vercel
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-## Agent skills
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
-### Issue tracker
-
-Issues live in GitHub Issues at https://github.com/Super4nn/kos-app. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default five-label vocabulary. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: one `GLOSSARY.md` at repo root, ADRs at `docs/adr/`. See `docs/agents/domain.md`.
+<!-- END:nextjs-agent-rules -->

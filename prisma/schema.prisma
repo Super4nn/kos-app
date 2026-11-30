@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  OWNER
+  TENANT
+}
+
+enum RoomStatus {
+  AVAILABLE
+  PENDING
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum BookingStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  COMPLETED
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PENDING_CONFIRMATION
+  PAID
+}
+
+enum MaintenanceStatus {
+  PENDING
+  SURVEYED
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id                  String               @id @default(uuid())
+  email               String               @unique
+  name                String
+  phone               String?
+  idCardUrl           String?
+  role                Role                 @default(TENANT)
+  bookings            Booking[]
+  maintenanceRequests MaintenanceRequest[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+}
+
+model Room {
+  id                  String               @id @default(uuid())
+  name                String
+  number              String               @unique
+  floor               Int
+  sizeM2              Float
+  description         String?
+  videoUrl            String?
+  depositAmount       Decimal              @default(500000)
+  status              RoomStatus           @default(AVAILABLE)
+  facilities          Facility[]
+  photos              RoomPhoto[]
+  pricings            RoomPricing[]
+  houseRules          HouseRule[]
+  bookings            Booking[]
+  maintenanceRequests MaintenanceRequest[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+}
+
+model Facility {
+  id        String   @id @default(uuid())
+  name      String
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model RoomPhoto {
+  id        String   @id @default(uuid())
+  url       String
+  order     Int      @default(0)
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model RoomPricing {
+  id             String   @id @default(uuid())
+  durationMonths Int
+  pricePerMonth  Decimal
+  roomId         String
+  room           Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  @@unique([roomId, durationMonths])
+}
+
+model HouseRule {
+  id        String   @id @default(uuid())
+  rule      String
+  roomId    String?
+  room      Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Booking {
+  id            String        @id @default(uuid())
+  roomId        String
+  room          Room          @relation(fields: [roomId], references: [id])
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  durationMonths Int
+  startDate     DateTime
+  endDate       DateTime
+  totalAmount   Decimal
+  depositAmount Decimal
+  agreedToRules Boolean       @default(false)
+  status        BookingStatus @default(PENDING)
+  invoices      Invoice[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Invoice {
+  id          String        @id @default(uuid())
+  bookingId   String
+  booking     Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  invoiceNumber String      @unique
+  monthNumber Int
+  dueDate     DateTime
+  amount      Decimal
+  status      InvoiceStatus @default(UNPAID)
+  payment     Payment?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Payment {
+  id          String    @id @default(uuid())
+  invoiceId   String    @unique
+  invoice     Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  proofUrl    String
+  receiptQr   String?
+  confirmedAt DateTime?
+  confirmedBy String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model MaintenanceRequest {
+  id          String            @id @default(uuid())
+  title       String
+  description String
+  photoUrl    String?
+  status      MaintenanceStatus @default(PENDING)
+  roomId      String
+  room        Room              @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
