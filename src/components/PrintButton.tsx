@@ -1,0 +1,17 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Printer } from "lucide-react";
+
+export function PrintButton() {
+  return (
+    <Button
+      type="button"
+      onClick={() => window.print()}
+      className="print:hidden"
+    >
+      <Printer className="w-4 h-4 mr-1.5" />
+      Cetak / Simpan PDF
+    </Button>
+  );
+}
